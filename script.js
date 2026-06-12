@@ -6,11 +6,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const currentPage =
       window.location.pathname.split("/").pop() || "index.html";
     const navLinks = [
-      { href: "index.html", label: "Home" },
-      { href: "services.html", label: "Services" },
-      { href: "fleet.html", label: "Fleet" },
-      { href: "about.html", label: "About Us" },
-      { href: "login.html", label: "Login" },
+      { href: "/index.html", label: "Home" },
+      { href: "/services.html", label: "Services" },
+      { href: "/fleet.html", label: "Fleet" },
+      { href: "/about.html", label: "About Us" },
+      { href: "/login.html", label: "Login" },
     ];
 
     const navItems = navLinks
@@ -50,15 +50,27 @@ document.addEventListener("DOMContentLoaded", () => {
       const email = document.getElementById("loginEmail").value;
       const password = loginPassword.value;
       try {
-        const response = await fetch("api/login.php", {
+        const loginUsernameEl = document.getElementById("loginUsername");
+        const loginUsername = loginUsernameEl
+          ? loginUsernameEl.value.trim()
+          : "";
+        const bodyData = loginUsername
+          ? `username=${encodeURIComponent(loginUsername)}&password=${encodeURIComponent(password)}`
+          : `email=${encodeURIComponent(email)}&password=${encodeURIComponent(password)}`;
+
+        const response = await fetch("/api/login.php", {
           method: "POST",
           headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          body: `email=${encodeURIComponent(email)}&password=${encodeURIComponent(password)}`,
+          body: bodyData,
         });
 
         const data = await response.json();
         if (data.success) {
-          window.location.href = "dashboard.html";
+          if (data.role === "admin") {
+            window.location.href = "/admin/dashboard.php";
+          } else {
+            window.location.href = "/dashboard.html";
+          }
         } else {
           errorDiv.textContent = data.message || "Login failed";
           errorDiv.style.display = "block";
@@ -90,7 +102,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const formData = new FormData(registerForm);
       try {
-        const response = await fetch("api/register.php", {
+        const response = await fetch("/api/register.php", {
           method: "POST",
           body: formData,
         });
@@ -130,7 +142,7 @@ document.addEventListener("DOMContentLoaded", () => {
       };
 
       try {
-        const response = await fetch("api/booking.php", {
+        const response = await fetch("/api/booking.php", {
           method: "POST",
           headers: { "Content-Type": "application/x-www-form-urlencoded" },
           body: new URLSearchParams(formData),

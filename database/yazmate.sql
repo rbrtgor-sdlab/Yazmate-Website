@@ -6,6 +6,7 @@ CREATE TABLE users (
     id INT AUTO_INCREMENT PRIMARY KEY,
     full_name VARCHAR(255) NOT NULL,
     email VARCHAR(255) UNIQUE NOT NULL,
+    username VARCHAR(100) UNIQUE,
     phone VARCHAR(50),
     password VARCHAR(255) NOT NULL,
     role ENUM(
@@ -117,3 +118,6 @@ CREATE TABLE payments (
 
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+-- Insert default admin user
+INSERT INTO users (full_name, email, username, phone, password, role, created_at)
+VALUES ('Admin User', 'rbrtgor@gmail.com', 'rbrtgor@gmail.com', '+254729389819', '$2y$10$pAwUMfd7aKKYrIQQoIOk3eswQlXuiEXPO0VvkIZFC0Lbx5pN8LLlK', 'admin', NOW());

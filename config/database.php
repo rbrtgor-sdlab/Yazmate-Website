@@ -1,12 +1,10 @@
 <?php
-
-$host = getenv('DB_HOST') ?: 'localhost';
-$dbname = getenv('DB_NAME') ?: 'yazmate_db';
-$user = getenv('DB_USER') ?: 'root';
-$password = getenv('DB_PASSWORD') ?: '';
+$host = "127.0.0.1";
+$dbname = "yazmate_db";
+$user = "root";
+$password = "RootPass123";
 
 try{
-
 $pdo = new PDO(
     "mysql:host=$host;dbname=$dbname;charset=utf8mb4",
     $user,
@@ -17,15 +15,10 @@ $pdo = new PDO(
         PDO::ATTR_EMULATE_PREPARES => false,
     ]
 );
-
-
-
 }catch(PDOException $e){
-
 die(
 "Database Connection Failed: ".
 $e->getMessage()
 );
-
 }
 ?>

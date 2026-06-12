@@ -26,9 +26,10 @@ href="../style.css">
 
 <div class="dashboard">
 
-<h1>
-Admin Dashboard
-</h1>
+<div class="dashboard-header">
+  <h1>Admin Dashboard</h1>
+  <a href="../api/logout.php" class="btn btn-outline">Logout</a>
+</div>
 
 <div class="dashboard-grid">
 

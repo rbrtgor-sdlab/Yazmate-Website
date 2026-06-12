@@ -1,0 +1,40 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Admin Login</title>
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body>
+    <div id="siteHeader"></div>
+    <div class="auth-container">
+      <h2>Admin Login</h2>
+      <div
+        id="loginError"
+        style="color: red; margin-bottom: 10px; display: none"
+      ></div>
+
+      <form id="loginForm">
+        <input type="text" id="loginUsername" placeholder="Username" required />
+
+        <input
+          type="password"
+          id="loginPassword"
+          placeholder="Password"
+          required
+        />
+
+        <div class="show-password">
+          <input type="checkbox" id="showPasswordToggle" />
+          <label for="showPasswordToggle">Show password</label>
+        </div>
+
+        <button type="submit">Login</button>
+      </form>
+
+      <p>
+        <a href="../login.html"> Back to Client Login </a>
+      </p>
+    </div>
+    <script src="../script.js"></script>
+  </body>
+</html>

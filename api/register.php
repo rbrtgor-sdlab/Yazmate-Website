@@ -21,8 +21,15 @@ foreach($required_fields as $field){
 
 $name = trim($_POST["full_name"]);
 $email = filter_var($_POST["email"], FILTER_VALIDATE_EMAIL);
+$username = !empty($_POST["username"]) ? trim($_POST["username"]) : null;
 $phone = preg_replace("/[^0-9+]/", "", $_POST["phone"]);
 $password = $_POST["password"];
+
+if($username && strlen($username) < 3){
+    http_response_code(400);
+    echo json_encode(["success" => false, "message" => "Username must be at least 3 characters"]);
+    exit();
+}
 
 if(!$email){
     http_response_code(400);
@@ -43,21 +50,21 @@ if(strlen($name) < 2){
 }
 
 try{
-    $stmt = $pdo->prepare("SELECT id FROM users WHERE email = ?");
-    $stmt->execute([$email]);
+    $stmt = $pdo->prepare("SELECT id FROM users WHERE email = ? OR username = ?");
+    $stmt->execute([$email, $username]);
     if($stmt->fetch()){
         http_response_code(409);
-        echo json_encode(["success" => false, "message" => "Email already registered"]);
+        echo json_encode(["success" => false, "message" => "Email or username already registered"]);
         exit();
     }
 
     $hashed_password = password_hash($password, PASSWORD_DEFAULT);
     $stmt = $pdo->prepare(
-        "INSERT INTO users (full_name, email, phone, password, role, created_at)
-         VALUES (?, ?, ?, ?, 'customer', NOW())"
+        "INSERT INTO users (full_name, email, phone, password, role, username, created_at)
+         VALUES (?, ?, ?, ?, 'customer', ?, NOW())"
     );
 
-    $stmt->execute([$name, $email, $phone, $hashed_password]);
+    $stmt->execute([$name, $email, $phone, $hashed_password, $username]);
 
     http_response_code(201);
     echo json_encode(["success" => true, "message" => "Registration successful"]);
