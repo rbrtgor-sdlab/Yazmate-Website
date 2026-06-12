@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+
+    <title>Book A Vehicle</title>
+
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+    <div id="siteHeader"></div>
+    <section class="booking-container">
+      <h1>Vehicle Booking</h1>
+      <p class="info-note">
+        Please login to book a vehicle. Your account details will be used to
+        complete the booking.
+      </p>
+
+      <form id="bookingForm">
+        <select name="service" required>
+          <option value="">Choose Service</option>
+          <option value="Airport Pickup JKIA">Airport Pickup JKIA</option>
+          <option value="Airport Pickup Wilson">Airport Pickup Wilson</option>
+          <option value="Full Day Hire">Full Day Hire</option>
+          <option value="Corporate Lease">Corporate Lease</option>
+        </select>
+
+        <select name="vehicle_id" required>
+          <option value="">Choose Vehicle</option>
+          <option value="1">Toyota Prado</option>
+          <option value="2">Land Cruiser V8</option>
+          <option value="3">Mercedes E-Class</option>
+          <option value="4">Toyota Alphard</option>
+        </select>
+
+        <input name="date" type="date" required />
+
+        <input name="time" type="time" required />
+
+        <input
+          name="pickup"
+          type="text"
+          placeholder="Pickup Location"
+          required
+        />
+
+        <input
+          name="destination"
+          type="text"
+          placeholder="Destination"
+          required
+        />
+
+        <button type="submit">Submit Booking</button>
+      </form>
+
+      <div id="bookingStatus"></div>
+    </section>
+
+    <script src="script.js"></script>
+  </body>
+</html>
