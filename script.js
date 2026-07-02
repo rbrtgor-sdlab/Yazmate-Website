@@ -1,10 +1,74 @@
 document.addEventListener("DOMContentLoaded", () => {
+  const getById = (id) => document.getElementById(id);
+  const query = (selector) => document.querySelector(selector);
+
+  let pageBannerTimeout = null;
+
+  const getOrCreatePageBanner = () => {
+    let banner = getById("pageBanner");
+    if (!banner) {
+      banner = document.createElement("div");
+      banner.id = "pageBanner";
+      banner.style.cssText =
+        "padding:12px 16px;background:#fff3cd;color:#856404;border:1px solid #ffeeba;font-size:0.95rem;display:none;";
+      document.body.insertBefore(banner, document.body.firstChild);
+    }
+    return banner;
+  };
+
+  const showPageBanner = (message, duration = 5000) => {
+    const banner = getOrCreatePageBanner();
+    if (pageBannerTimeout) {
+      clearTimeout(pageBannerTimeout);
+      pageBannerTimeout = null;
+    }
+    banner.textContent = message;
+    banner.style.display = "block";
+    if (duration > 0) {
+      pageBannerTimeout = setTimeout(() => {
+        hidePageBanner();
+      }, duration);
+    }
+  };
+
+  const hidePageBanner = () => {
+    const banner = getById("pageBanner");
+    if (!banner) return;
+    banner.style.display = "none";
+    banner.textContent = "";
+    if (pageBannerTimeout) {
+      clearTimeout(pageBannerTimeout);
+      pageBannerTimeout = null;
+    }
+  };
+
+  const hideMessage = (element) => {
+    if (!element) return;
+    element.textContent = "";
+    element.style.display = "none";
+  };
+
+  const parseJson = (text) => {
+    try {
+      return text ? JSON.parse(text) : {};
+    } catch (error) {
+      console.warn("Failed to parse JSON response:", error, text);
+      return {};
+    }
+  };
+
+  const showMessage = (element, message) => {
+    if (!element) return;
+    element.textContent = message;
+    element.style.display = "block";
+  };
+
   const renderSharedHeader = () => {
-    const headerRoot = document.getElementById("siteHeader");
+    const headerRoot = getById("siteHeader");
     if (!headerRoot) return;
 
     const currentPage =
-      window.location.pathname.split("/").pop() || "index.html";
+      window.location.pathname.toLowerCase().split("/").pop() || "index.html";
     const navLinks = [
       { href: "/index.html", label: "Home" },
       { href: "/services.html", label: "Services" },
@@ -15,174 +79,215 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const navItems = navLinks
       .map((link) => {
-        const isActive = currentPage === link.href ? " active" : "";
+        const linkPage = link.href.split("/").pop().toLowerCase();
+        const isActive = currentPage === linkPage ? " active" : "";
         return `<li><a class="${isActive.trim()}" href="${link.href}">${link.label}</a></li>`;
       })
       .join("");
 
     headerRoot.innerHTML = `
       <header class="site-header">
-        <a class="logo-link" href="index.html">Yazmate Ventures Limited</a>
+        <a class="logo-link" href="/index.html">Yazmate Ventures Limited</a>
         <nav>
           <ul>${navItems}</ul>
         </nav>
-        <a href="booking.html" class="btn btn-red nav-cta">BOOK NOW</a>
+        <a href="/booking.html" class="btn btn-red nav-cta">BOOK NOW</a>
       </header>
     `;
   };
 
   renderSharedHeader();
 
-  // Login Form Handler
-  const loginForm = document.getElementById("loginForm");
+  if (!getById("siteHeader")) {
+    console.warn("Site header element not found. Header rendering skipped.");
+    showPageBanner(
+      "Header is unavailable on this page. Navigation has been skipped.",
+    );
+  }
+
+  const loginForm = getById("loginForm");
   if (loginForm) {
-    const showPasswordToggle = document.getElementById("showPasswordToggle");
-    const loginPassword = document.getElementById("loginPassword");
+    const showPasswordToggle = getById("showPasswordToggle");
+    const loginPassword = getById("loginPassword");
     if (showPasswordToggle && loginPassword) {
       showPasswordToggle.addEventListener("change", () => {
         loginPassword.type = showPasswordToggle.checked ? "text" : "password";
       });
     }
 
-    loginForm.addEventListener("submit", async function (e) {
+    loginForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const errorDiv = document.getElementById("loginError");
-      const email = document.getElementById("loginEmail").value;
-      const password = loginPassword.value;
-      try {
-        const loginUsernameEl = document.getElementById("loginUsername");
-        const loginUsername = loginUsernameEl
-          ? loginUsernameEl.value.trim()
-          : "";
-        const bodyData = loginUsername
-          ? `username=${encodeURIComponent(loginUsername)}&password=${encodeURIComponent(password)}`
-          : `email=${encodeURIComponent(email)}&password=${encodeURIComponent(password)}`;
+      const errorDiv = getById("loginError");
+      const emailInput = getById("loginEmail");
+      const email = emailInput ? emailInput.value.trim() : "";
+      const password = loginPassword ? loginPassword.value.trim() : "";
 
+      if (!password || (!email && !getById("loginUsername")?.value.trim())) {
+        showMessage(errorDiv, "Please enter valid login credentials.");
+        return;
+      }
+
+      const loginUsernameInput = getById("loginUsername");
+      const loginUsername = loginUsernameInput
+        ? loginUsernameInput.value.trim()
+        : "";
+      const bodyData = loginUsername
+        ? `username=${encodeURIComponent(loginUsername)}&password=${encodeURIComponent(password)}`
+        : `email=${encodeURIComponent(email)}&password=${encodeURIComponent(password)}`;
+
+      try {
         const response = await fetch("/api/login.php", {
           method: "POST",
           headers: { "Content-Type": "application/x-www-form-urlencoded" },
           body: bodyData,
         });
 
-        const data = await response.json();
+        const text = await response.text();
+        const data = parseJson(text);
+
+        if (!response.ok) {
+          showMessage(errorDiv, data.message || "Login failed.");
+          return;
+        }
+
         if (data.success) {
-          if (data.role === "admin") {
-            window.location.href = "/admin/dashboard.php";
-          } else {
-            window.location.href = "/dashboard.html";
-          }
+          window.location.href =
+            data.role === "admin" ? "/admin/dashboard.php" : "/dashboard.html";
         } else {
-          errorDiv.textContent = data.message || "Login failed";
-          errorDiv.style.display = "block";
+          showMessage(errorDiv, data.message || "Login failed.");
         }
       } catch (error) {
-        errorDiv.textContent = "An error occurred. Please try again.";
-        errorDiv.style.display = "block";
+        showMessage(errorDiv, "An error occurred. Please try again.");
+        console.error("Login error:", error);
       }
     });
   }
 
-  // Register Form Handler
-  const registerForm = document.getElementById("registerForm");
+  const registerForm = getById("registerForm");
   if (registerForm) {
-    registerForm.addEventListener("submit", async function (e) {
+    registerForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const errorDiv = document.getElementById("registerError");
-      const successDiv = document.getElementById("registerSuccess");
-      const password = document.querySelector("input[name='password']").value;
-      const passwordConfirm = document.querySelector(
-        "input[name='password_confirm']",
-      ).value;
+      const errorDiv = getById("registerError");
+      const successDiv = getById("registerSuccess");
+      const passwordInput = query("input[name='password']");
+      const passwordConfirmInput = query("input[name='password_confirm']");
 
-      if (password !== passwordConfirm) {
-        errorDiv.textContent = "Passwords do not match";
-        errorDiv.style.display = "block";
+      if (!passwordInput || !passwordConfirmInput) {
+        showMessage(errorDiv, "Registration form is incomplete.");
         return;
       }
 
-      const formData = new FormData(registerForm);
+      const password = passwordInput.value;
+      const passwordConfirm = passwordConfirmInput.value;
+      if (password !== passwordConfirm) {
+        showMessage(errorDiv, "Passwords do not match.");
+        return;
+      }
+
       try {
         const response = await fetch("/api/register.php", {
           method: "POST",
-          body: formData,
+          body: new FormData(registerForm),
         });
 
-        const data = await response.json();
-        if (data.success) {
-          successDiv.textContent =
-            "Registration successful! Redirecting to login...";
-          successDiv.style.display = "block";
-          setTimeout(() => (window.location.href = "login.html"), 2000);
+        const text = await response.text();
+        const data = parseJson(text);
+
+        if (response.ok && data.success) {
+          if (successDiv) {
+            successDiv.textContent =
+              "Registration successful! Redirecting to login...";
+            successDiv.style.display = "block";
+          }
+          setTimeout(() => (window.location.href = "/login.html"), 2000);
         } else {
-          errorDiv.textContent = data.message || "Registration failed";
-          errorDiv.style.display = "block";
+          showMessage(errorDiv, data.message || "Registration failed.");
         }
       } catch (error) {
-        errorDiv.textContent = "An error occurred. Please try again.";
-        errorDiv.style.display = "block";
+        showMessage(errorDiv, "An error occurred. Please try again.");
+        console.error("Registration error:", error);
       }
     });
   }
 
-  // Booking Form Handler
-  const bookingForm = document.getElementById("bookingForm");
+  const bookingForm = getById("bookingForm");
   if (bookingForm) {
-    bookingForm.addEventListener("submit", async function (e) {
+    bookingForm.addEventListener("submit", async (e) => {
       e.preventDefault();
+      const bookingStatus = getById("bookingStatus");
+      const vehicleIdEl = query("select[name='vehicle_id']");
+      const pickupEl = query("input[name='pickup']");
+      const destinationEl = query("input[name='destination']");
+      const serviceEl = query("select[name='service']");
+      const dateEl = query("input[name='date']");
+      const timeEl = query("input[name='time']");
 
-      const formData = {
-        vehicle_id: document.querySelector("select[name='vehicle_id']").value,
-        pickup: document.querySelector("input[name='pickup']").value.trim(),
-        destination: document
-          .querySelector("input[name='destination']")
-          .value.trim(),
-        service: document.querySelector("select[name='service']").value,
-        date: document.querySelector("input[name='date']").value,
-        time: document.querySelector("input[name='time']").value,
-      };
+      if (
+        !vehicleIdEl ||
+        !pickupEl ||
+        !destinationEl ||
+        !serviceEl ||
+        !dateEl ||
+        !timeEl
+      ) {
+        alert("Booking form is incomplete. Please reload the page.");
+        return;
+      }
+
+      const formData = new URLSearchParams({
+        vehicle_id: vehicleIdEl.value,
+        pickup: pickupEl.value.trim(),
+        destination: destinationEl.value.trim(),
+        service: serviceEl.value,
+        date: dateEl.value,
+        time: timeEl.value,
+      });
 
       try {
         const response = await fetch("/api/booking.php", {
           method: "POST",
           headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          body: new URLSearchParams(formData),
+          body: formData,
         });
 
-        const data = await response.json();
+        const text = await response.text();
+        const data = parseJson(text);
+
         if (!response.ok) {
           if (response.status === 401 || response.status === 403) {
             alert("You must be logged in to book. Redirecting to login.");
-            window.location.href = "login.html";
+            window.location.href = "/login.html";
             return;
           }
-          throw new Error(data.message || "Booking failed");
+          throw new Error(data.message || "Booking failed.");
         }
 
-        document.getElementById("bookingStatus").innerHTML =
-          "Booking submitted successfully. Booking ID: " + data.booking_id;
+        if (bookingStatus) {
+          bookingStatus.textContent = `Booking submitted successfully. Booking ID: ${data.booking_id || "N/A"}`;
+          bookingStatus.style.color = "green";
+        }
         bookingForm.reset();
       } catch (error) {
         alert(
-          error.message || "An error occurred while submitting your booking",
+          error.message || "An error occurred while submitting your booking.",
         );
+        console.error("Booking error:", error);
       }
     });
   }
 
-  // Contact Form Handler
-  const contactForm = document.getElementById("contactForm");
+  const contactForm = getById("contactForm");
   if (contactForm) {
-    contactForm.addEventListener("submit", function (e) {
+    contactForm.addEventListener("submit", (e) => {
       e.preventDefault();
       alert("Thank you. We shall contact you shortly.");
       contactForm.reset();
     });
   }
 
-  // Vehicle Search
-  const vehicleSearch = document.getElementById("vehicleSearch");
+  const vehicleSearch = getById("vehicleSearch");
   if (vehicleSearch) {
-    vehicleSearch.addEventListener("keyup", () => {
+    vehicleSearch.addEventListener("input", () => {
       const value = vehicleSearch.value.toLowerCase();
       document.querySelectorAll(".fleet-card").forEach((card) => {
         card.style.display = card.innerText.toLowerCase().includes(value)
@@ -192,8 +297,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Calendar
-  const calendarEl = document.getElementById("calendar");
+  const calendarEl = getById("calendar");
   if (calendarEl && typeof FullCalendar !== "undefined") {
     const calendar = new FullCalendar.Calendar(calendarEl, {
       initialView: "dayGridMonth",
