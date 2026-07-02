@@ -39,7 +39,11 @@ body.homepage {
   left: 0;
   right: 0;
   bottom: 0;
-  background: radial-gradient(circle at 50% 50%, rgba(225, 13, 13, 0.1) 0%, transparent 70%);
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(225, 13, 13, 0.1) 0%,
+    transparent 70%
+  );
   pointer-events: none;
   z-index: 1;
 }
@@ -82,7 +86,11 @@ body.homepage {
   padding: 14px 32px;
   margin-bottom: 28px;
   border-radius: 999px;
-  background: linear-gradient(135deg, rgba(255, 75, 75, 0.2), rgba(197, 0, 0, 0.25));
+  background: linear-gradient(
+    135deg,
+    rgba(255, 75, 75, 0.2),
+    rgba(197, 0, 0, 0.25)
+  );
   border: 1.5px solid rgba(255, 255, 255, 0.3);
   color: #fff;
   font-size: 0.95rem;
@@ -98,7 +106,8 @@ body.homepage {
 }
 
 @keyframes pulse {
-  0%, 100% {
+  0%,
+  100% {
     transform: scale(1);
   }
   50% {
@@ -247,7 +256,8 @@ body.homepage {
 }
 
 @keyframes bounce {
-  0%, 100% {
+  0%,
+  100% {
     transform: translateX(-50%) translateY(0);
   }
   50% {
@@ -311,8 +321,7 @@ header h2 {
   color: #ff4545;
 }
 
-.logo-link img,
-.hero-logo-img {
+.logo-link img {
   display: block;
   max-width: 180px;
   width: 100%;
@@ -399,7 +408,11 @@ nav a.active {
 
 .service-card {
   position: relative;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.08),
+    rgba(255, 255, 255, 0.03)
+  );
   border: 1px solid rgba(255, 255, 255, 0.12);
   padding: 36px;
   border-radius: 20px;
@@ -419,7 +432,11 @@ nav a.active {
   right: -50%;
   width: 300px;
   height: 300px;
-  background: radial-gradient(circle, rgba(225, 13, 13, 0.1) 0%, transparent 70%);
+  background: radial-gradient(
+    circle,
+    rgba(225, 13, 13, 0.1) 0%,
+    transparent 70%
+  );
   border-radius: 50%;
   pointer-events: none;
   transition: all 0.35s ease;
@@ -438,7 +455,11 @@ nav a.active {
 
 .service-card.featured {
   border-color: rgba(225, 13, 13, 0.5);
-  background: linear-gradient(135deg, rgba(255, 75, 75, 0.15), rgba(255, 255, 255, 0.05));
+  background: linear-gradient(
+    135deg,
+    rgba(255, 75, 75, 0.15),
+    rgba(255, 255, 255, 0.05)
+  );
   box-shadow: 0 25px 70px rgba(225, 13, 13, 0.25);
 }
 
@@ -453,7 +474,11 @@ nav a.active {
   width: 60px;
   height: 60px;
   border-radius: 14px;
-  background: linear-gradient(135deg, rgba(255, 75, 75, 0.2), rgba(197, 0, 0, 0.15));
+  background: linear-gradient(
+    135deg,
+    rgba(255, 75, 75, 0.2),
+    rgba(197, 0, 0, 0.15)
+  );
   border: 1px solid rgba(225, 13, 13, 0.4);
   display: flex;
   align-items: center;
@@ -466,7 +491,11 @@ nav a.active {
 
 .service-card:hover .service-icon {
   transform: scale(1.1);
-  background: linear-gradient(135deg, rgba(255, 75, 75, 0.35), rgba(197, 0, 0, 0.25));
+  background: linear-gradient(
+    135deg,
+    rgba(255, 75, 75, 0.35),
+    rgba(197, 0, 0, 0.25)
+  );
 }
 
 .service-badge {
@@ -554,7 +583,11 @@ nav a.active {
   left: 0;
   right: 0;
   bottom: 0;
-  background: linear-gradient(135deg, rgba(225, 13, 13, 0.1) 0%, transparent 100%);
+  background: linear-gradient(
+    135deg,
+    rgba(225, 13, 13, 0.1) 0%,
+    transparent 100%
+  );
   opacity: 0;
   transition: opacity 0.3s ease;
   pointer-events: none;
@@ -668,7 +701,11 @@ nav a.active {
 
 /* ===== CTA SECTION ===== */
 .cta-section {
-  background: linear-gradient(135deg, rgba(225, 13, 13, 0.15) 0%, rgba(197, 0, 0, 0.1) 100%);
+  background: linear-gradient(
+    135deg,
+    rgba(225, 13, 13, 0.15) 0%,
+    rgba(197, 0, 0, 0.1) 100%
+  );
   text-align: center;
   padding: 80px 8% !important;
 }
@@ -857,7 +894,11 @@ nav a.active {
 
 /* ===== PAGE STYLES ===== */
 .page-banner {
-  background: linear-gradient(135deg, rgba(225, 13, 13, 0.15) 0%, rgba(0, 0, 0, 0.3) 100%);
+  background: linear-gradient(
+    135deg,
+    rgba(225, 13, 13, 0.15) 0%,
+    rgba(0, 0, 0, 0.3) 100%
+  );
   padding: 80px 8% 60px;
   text-align: center;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
@@ -1202,29 +1243,4 @@ nav a.active {
 .dashboard-card p {
   color: rgba(255, 255, 255, 0.7);
   line-height: 1.6;
-}
-
-/* ===== UTILITY CLASSES ===== */
-.text-center {
-  text-align: center;
-}
-
-.text-white {
-  color: #fff;
-}
-
-.text-muted {
-  color: rgba(255, 255, 255, 0.7);
-}
-
-.mt-20 {
-  margin-top: 20px;
-}
-
-.mb-20 {
-  margin-bottom: 20px;
-}
-
-.p-20 {
-  padding: 20px;
 }

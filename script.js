@@ -2,52 +2,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const getById = (id) => document.getElementById(id);
   const query = (selector) => document.querySelector(selector);
 
-  let pageBannerTimeout = null;
-
-  const getOrCreatePageBanner = () => {
-    let banner = getById("pageBanner");
-    if (!banner) {
-      banner = document.createElement("div");
-      banner.id = "pageBanner";
-      banner.style.cssText =
-        "padding:12px 16px;background:#fff3cd;color:#856404;border:1px solid #ffeeba;font-size:0.95rem;display:none;";
-      document.body.insertBefore(banner, document.body.firstChild);
-    }
-    return banner;
-  };
-
-  const showPageBanner = (message, duration = 5000) => {
-    const banner = getOrCreatePageBanner();
-    if (pageBannerTimeout) {
-      clearTimeout(pageBannerTimeout);
-      pageBannerTimeout = null;
-    }
-    banner.textContent = message;
-    banner.style.display = "block";
-    if (duration > 0) {
-      pageBannerTimeout = setTimeout(() => {
-        hidePageBanner();
-      }, duration);
-    }
-  };
-
-  const hidePageBanner = () => {
-    const banner = getById("pageBanner");
-    if (!banner) return;
-    banner.style.display = "none";
-    banner.textContent = "";
-    if (pageBannerTimeout) {
-      clearTimeout(pageBannerTimeout);
-      pageBannerTimeout = null;
-    }
-  };
-
-  const hideMessage = (element) => {
-    if (!element) return;
-    element.textContent = "";
-    element.style.display = "none";
-  };
-
   const parseJson = (text) => {
     try {
       return text ? JSON.parse(text) : {};
@@ -100,9 +54,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (!getById("siteHeader")) {
     console.warn("Site header element not found. Header rendering skipped.");
-    showPageBanner(
-      "Header is unavailable on this page. Navigation has been skipped.",
-    );
   }
 
   const loginForm = getById("loginForm");
@@ -276,15 +227,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  const contactForm = getById("contactForm");
-  if (contactForm) {
-    contactForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      alert("Thank you. We shall contact you shortly.");
-      contactForm.reset();
-    });
-  }
-
   const vehicleSearch = getById("vehicleSearch");
   if (vehicleSearch) {
     vehicleSearch.addEventListener("input", () => {
@@ -295,13 +237,5 @@ document.addEventListener("DOMContentLoaded", () => {
           : "none";
       });
     });
-  }
-
-  const calendarEl = getById("calendar");
-  if (calendarEl && typeof FullCalendar !== "undefined") {
-    const calendar = new FullCalendar.Calendar(calendarEl, {
-      initialView: "dayGridMonth",
-    });
-    calendar.render();
   }
 });
